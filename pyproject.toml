@@ -43,6 +43,12 @@ dev = [
 toc-flow-profiler = "toc_flow_profiler.cli:main"
 toc-flow-profiler-mcp = "toc_flow_profiler.mcp_server:main"
 
+[project.urls]
+Homepage = "https://github.com/skupriienko/toc-flow-profiler"
+Repository = "https://github.com/skupriienko/toc-flow-profiler.git"
+Interactive_Lab = "https://skupriienko.github.io/toc-flow-profiler/"
+Issues = "https://github.com/skupriienko/toc-flow-profiler/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

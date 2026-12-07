@@ -109,7 +109,6 @@ class _RustWorkerClient:
                 stderr=subprocess.DEVNULL,
                 text=True,
                 encoding="utf-8",
-                shell=False,
             )
         except OSError:
             self._proc = None
