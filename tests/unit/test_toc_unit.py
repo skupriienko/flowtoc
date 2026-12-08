@@ -1,9 +1,9 @@
-"""Unit tests for toc-flow-profiler."""
+"""Unit tests for flowtoc."""
 from __future__ import annotations
 
 from pathlib import Path
 
-from toc_flow_profiler import (
+from flowtoc import (
     analyze_toc_flow,
     compute_bus_factor,
     detect_tectonic_faults,

@@ -1,4 +1,4 @@
-"""Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for toc-flow-profiler."""
+"""Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for flowtoc."""
 from __future__ import annotations
 
 import json
@@ -17,7 +17,7 @@ from .license_guard import verify_license_token
 from .repo_scanner import scan_repository
 from .rust_core import benchmark_backends
 
-SERVER_NAME = "toc-flow-profiler-mcp"
+SERVER_NAME = "flowtoc-mcp"
 SERVER_VERSION = "1.0.0"
 PROTOCOL_VERSION = "2026-07-28"
 MAX_STDIN_LINE_BYTES = 4_194_304

@@ -1,4 +1,4 @@
-"""Typed data models for toc-flow-profiler."""
+"""Typed data models for flowtoc."""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass

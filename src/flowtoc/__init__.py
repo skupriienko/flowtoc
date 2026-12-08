@@ -13,7 +13,7 @@ from .models import OwnershipRecord, ReviewSignal, WorkflowEvent
 from .repo_scanner import scan_repository
 from .rust_core import benchmark_backends, ping_raw, using_rust_backend
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "OwnershipRecord",

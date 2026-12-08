@@ -1,10 +1,10 @@
-"""Hypothesis property tests for toc-flow-profiler."""
+"""Hypothesis property tests for flowtoc."""
 from __future__ import annotations
 
 from hypothesis import given
 from hypothesis import strategies as st
 
-from toc_flow_profiler import analyze_toc_flow, compute_bus_factor, detect_tectonic_faults
+from flowtoc import analyze_toc_flow, compute_bus_factor, detect_tectonic_faults
 
 
 @given(

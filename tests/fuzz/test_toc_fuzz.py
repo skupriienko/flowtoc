@@ -1,10 +1,10 @@
-"""Fuzz tests for toc-flow-profiler."""
+"""Fuzz tests for flowtoc."""
 from __future__ import annotations
 
 import io
 
-from toc_flow_profiler import analyze_toc_flow, compute_bus_factor, detect_tectonic_faults
-from toc_flow_profiler.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
+from flowtoc import analyze_toc_flow, compute_bus_factor, detect_tectonic_faults
+from flowtoc.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
 
 
 def test_fuzz_empty_and_malformed_inputs() -> None:

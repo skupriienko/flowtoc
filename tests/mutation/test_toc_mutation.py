@@ -1,7 +1,7 @@
-"""Deterministic mutation tests for toc-flow-profiler."""
+"""Deterministic mutation tests for flowtoc."""
 from __future__ import annotations
 
-from toc_flow_profiler import analyze_toc_flow, compute_bus_factor, score_lencioni_signals
+from flowtoc import analyze_toc_flow, compute_bus_factor, score_lencioni_signals
 
 
 def test_mutation_bottleneck_flips_stage() -> None:

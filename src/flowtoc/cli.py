@@ -1,4 +1,4 @@
-"""Command-line interface for toc-flow-profiler (9 subcommands)."""
+"""Command-line interface for flowtoc (9 subcommands)."""
 from __future__ import annotations
 
 import argparse
@@ -31,7 +31,7 @@ def _emit(data: Any, *, as_json: bool = True) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="toc-flow-profiler", description="Goldratt TOC & Vitruvius engineering flow profiler.")
+    parser = argparse.ArgumentParser(prog="flowtoc", description="Goldratt TOC & Vitruvius engineering flow profiler.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_scan = sub.add_parser("scan-repo", help="Scan a local git repository")

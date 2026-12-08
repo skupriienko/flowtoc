@@ -1,29 +1,19 @@
-# toc-flow-profiler
+# flowtoc
 
-[![CI](https://github.com/skupriienko/toc-flow-profiler/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/toc-flow-profiler/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg) ![Rust Core](https://img.shields.io/badge/rust-pure%20safe%20core-orange.svg)
+[![CI](https://github.com/skupriienko/flowtoc/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/flowtoc/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg) ![Rust Core](https://img.shields.io/badge/rust-pure%20safe%20core-orange.svg)
 
-Zero-dependency Theory-of-Constraints bottleneck profiler, bus-factor calculator, tectonic fault detector, and architecture health analyzer with Pure Safe Rust core.
+Pinpoint delivery bottlenecks, single-author bus-factor silos, and co-change tectonic faults before releases stall — zero-dependency Python with a Pure Safe Rust acceleration core.
 
-## Why It Exists & Architecture
+## Why It Exists
 
-Software delivery slows down at hidden constraint stages, single-author knowledge silos, and coupled fault lines. `toc-flow-profiler` scans repositories and flow telemetry to pinpoint Theory-of-Constraints bottlenecks, compute bus-factor risk, detect tectonic coupling faults, and score structural health with a Pure Safe Rust core.
-
-### Module Layout
-
-- `profiler.py` — Repository scanner, ToC flow analyzer, bus-factor calculator, and tectonic fault detector.
-- `rust_core/` — Pure Safe Rust stdio worker with pure-Python fallback parity.
-- `cli.py` & `mcp_server.py` — 9-subcommand CLI and stdio JSON-RPC 2.0 MCP server.
-- `license_guard.py` — Commercial license token verification.
+Engineering teams rarely stall because developers type too slowly; they stall in review queues, single-author knowledge silos, and invisible cross-module coupling that turns every small PR into a multi-team merge conflict. `flowtoc` scans local git repositories and workflow events to expose the exact constraint stage, orphaned files, and tectonic fault lines without external telemetry services.
 
 ## Installation
 
 ```bash
-pip install "git+https://github.com/skupriienko/toc-flow-profiler.git"
-```
+pip install "git+https://github.com/skupriienko/flowtoc.git"
 
-Optional Pure Safe Rust worker build (falls back to exact-parity pure Python automatically if not built):
-
-```bash
+# Optional Pure Safe Rust worker build (falls back to exact-parity pure Python automatically)
 cargo build --manifest-path rust/Cargo.toml --release
 ```
 
@@ -32,47 +22,53 @@ cargo build --manifest-path rust/Cargo.toml --release
 ### CLI
 
 ```bash
-toc-flow-profiler scan-repo --path .
-toc-flow-profiler toc --input stages.json
-toc-flow-profiler benchmark
+flowtoc scan-repo --path .
+flowtoc benchmark
 ```
 
-Available CLI subcommands: `scan-repo`, `toc`, `bus-factor`, `tectonic`, `vitruvius`, `lencioni`, `verify-license`, `benchmark`, `mcp`.
+Available CLI subcommands: `scan-repo`, `toc`, `bus-factor`, `tectonic`, `vitruvius`, `lencioni`, `verify-license`, `benchmark`, `mcp` (legacy alias `toc-flow-profiler` is also installed).
 
 ### Python API
 
 ```python
-from toc_flow_profiler.profiler import analyze_toc_flow, calculate_bus_factor
+from flowtoc import analyze_toc_flow, compute_bus_factor
 
-print(analyze_toc_flow([{"stage": "review", "wip": 14, "throughput": 2}]))
-print(calculate_bus_factor({"core.py": ["alice"]}))
+flow = analyze_toc_flow([{
+    "commit_ts": 0, "review_start_ts": 3600, "approval_ts": 18000,
+    "merge_ts": 21600, "deploy_ts": 25200, "active_coding_hours": 2.0,
+}])
+print(flow["bottleneck_stage"])
 ```
+
+See [examples/quickstart.py](examples/quickstart.py) for a full runnable example.
 
 ### MCP Server (Stdio JSON-RPC 2.0)
 
 ```json
 {
   "mcpServers": {
-    "toc-flow-profiler": {
-      "command": "toc-flow-profiler-mcp",
+    "flowtoc": {
+      "command": "flowtoc-mcp",
       "args": []
     }
   }
 }
 ```
 
-Exposed MCP tools: `toc_scan_repository`, `toc_analyze_flow`, `toc_bus_factor`, `toc_tectonic_faults`, `toc_vitruvius_health`, `toc_lencioni_signals`, `toc_verify_license`, `toc_benchmark`.
+## Technical Architecture & Specialist Reference
 
-All MCP tools communicate over newline-delimited JSON-RPC 2.0 on `stdio` with deterministic outputs and zero external network calls.
+- **`flow_engine.py` & `rust_core/`**: Goldratt Theory-of-Constraints stage profiler, bus-factor & orphan-file calculator, tectonic co-change fault detector, and Vitruvius/Lencioni health scorers. Runs in Pure Safe Rust (`#![forbid(unsafe_code)]`) with exact pure-Python fallback parity.
+- **`repo_scanner.py`**: Extracts commit ownership and co-change pairs directly from local git history.
+- **`cli.py` & `mcp_server.py`**: 9-subcommand CLI and stdio JSON-RPC 2.0 MCP server (`2026-07-28`) with zero external network calls.
 
-## Development & Verification
+## When NOT to Use
 
-```bash
-pytest -q
-cargo test --manifest-path rust/Cargo.toml -q
-```
+- Do not use `flowtoc` for individual developer performance evaluation; its metrics measure systemic flow constraints and bus-factor risk, not individual productivity.
+- Do not run on shallow clones (`git clone --depth=1`) if you need accurate historical bus-factor and co-change coupling.
 
-See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
 
 ## License
 

@@ -6,8 +6,8 @@ import json
 import re
 from pathlib import Path
 
-from toc_flow_profiler.cli import main as cli_main
-from toc_flow_profiler.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
+from flowtoc.cli import main as cli_main
+from flowtoc.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
 
 
 def test_cli_commands_and_mcp_roundtrip(tmp_path: Path) -> None:
