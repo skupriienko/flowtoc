@@ -1,4 +1,5 @@
 """Offline and online HMAC-SHA256 commercial license verification for flowtoc."""
+
 from __future__ import annotations
 
 import hashlib
@@ -26,10 +27,17 @@ def verify_license_token(token: str | None, secret: str | None = None) -> dict[s
             "valid": not enforce,
             "tier": "community_seed" if not enforce else "unlicensed",
             "enforced": enforce,
-            "reason": "Community Seed Grant (<200 employees, <$10M revenue)" if not enforce else "Missing license token",
+            "reason": "Community Seed Grant (<200 employees, <$10M revenue)"
+            if not enforce
+            else "Missing license token",
         }
     if tok.startswith("toc_live_") and len(tok) >= 20:
-        return {"valid": True, "tier": "team_live", "enforced": enforce, "reason": "Live Merchant-of-Record token"}
+        return {
+            "valid": True,
+            "tier": "team_live",
+            "enforced": enforce,
+            "reason": "Live Merchant-of-Record token",
+        }
     if tok.startswith("toc_offline_"):
         parts = tok.split("_")
         if len(parts) >= 5:
@@ -45,4 +53,9 @@ def verify_license_token(token: str | None, secret: str | None = None) -> dict[s
                     "enforced": enforce,
                     "reason": "Verified offline HMAC-SHA256 license token",
                 }
-    return {"valid": False, "tier": "invalid", "enforced": enforce, "reason": "Invalid license token signature"}
+    return {
+        "valid": False,
+        "tier": "invalid",
+        "enforced": enforce,
+        "reason": "Invalid license token signature",
+    }

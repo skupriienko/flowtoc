@@ -1,4 +1,5 @@
 """Unit tests for flowtoc."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -45,13 +46,17 @@ def test_bus_factor_and_tectonic_parity() -> None:
         {"path": "api/b.py", "author": "bob", "lines": 50, "active": True},
         {"path": "api/b.py", "author": "carol", "lines": 50, "active": True},
     ]
-    assert compute_bus_factor(records, backend="rust") == compute_bus_factor(records, backend="python")
+    assert compute_bus_factor(records, backend="rust") == compute_bus_factor(
+        records, backend="python"
+    )
     bf = compute_bus_factor(records, backend="rust")
     assert bf["orphan_count"] == 1
     assert bf["code_orphans"][0]["path"] == "core/a.py"
 
     commits = [["a/x.py", "b/y.py"], ["a/x.py", "b/y.py"], ["c/z.py"]]
-    assert detect_tectonic_faults(commits, backend="rust") == detect_tectonic_faults(commits, backend="python")
+    assert detect_tectonic_faults(commits, backend="rust") == detect_tectonic_faults(
+        commits, backend="python"
+    )
     tf = detect_tectonic_faults(commits, backend="rust")
     assert tf["fault_count"] == 1
     assert tf["faults"][0]["cross_module"] is True
@@ -66,8 +71,20 @@ def test_vitruvius_lencioni_and_license() -> None:
 
     len_res = score_lencioni_signals(
         [
-            {"pr_id": "1", "author": "alice", "reviewer": "bob", "comments": 3, "latency_minutes": 30},
-            {"pr_id": "2", "author": "bob", "reviewer": "alice", "comments": 2, "latency_minutes": 25},
+            {
+                "pr_id": "1",
+                "author": "alice",
+                "reviewer": "bob",
+                "comments": 3,
+                "latency_minutes": 30,
+            },
+            {
+                "pr_id": "2",
+                "author": "bob",
+                "reviewer": "alice",
+                "comments": 2,
+                "latency_minutes": 25,
+            },
         ]
     )
     assert len_res["health_0_100"] == 100.0

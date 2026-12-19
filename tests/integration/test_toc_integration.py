@@ -1,4 +1,5 @@
 """Integration tests for CLI, MCP server, and 0-Cyrillic English purity."""
+
 from __future__ import annotations
 
 import io
@@ -13,7 +14,17 @@ from flowtoc.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
 def test_cli_commands_and_mcp_roundtrip(tmp_path: Path) -> None:
     events_file = tmp_path / "events.json"
     events_file.write_text(
-        json.dumps([{"commit_ts": 0, "review_start_ts": 1000, "approval_ts": 5000, "merge_ts": 6000, "deploy_ts": 7000}]),
+        json.dumps(
+            [
+                {
+                    "commit_ts": 0,
+                    "review_start_ts": 1000,
+                    "approval_ts": 5000,
+                    "merge_ts": 6000,
+                    "deploy_ts": 7000,
+                }
+            ]
+        ),
         encoding="utf-8",
     )
     assert cli_main(["toc", str(events_file)]) == 0

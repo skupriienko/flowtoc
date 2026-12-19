@@ -1,4 +1,5 @@
 """Command-line interface for flowtoc (9 subcommands)."""
+
 from __future__ import annotations
 
 import argparse
@@ -31,7 +32,9 @@ def _emit(data: Any, *, as_json: bool = True) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="flowtoc", description="Goldratt TOC & Vitruvius engineering flow profiler.")
+    parser = argparse.ArgumentParser(
+        prog="flowtoc", description="Goldratt TOC & Vitruvius engineering flow profiler."
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_scan = sub.add_parser("scan-repo", help="Scan a local git repository")
@@ -43,7 +46,9 @@ def main(argv: list[str] | None = None) -> int:
     p_toc.add_argument("input_json", type=Path)
     p_toc.add_argument("--json", action="store_true")
 
-    p_bus = sub.add_parser("bus-factor", help="Compute Bus Factor & Code Orphans from ownership JSON")
+    p_bus = sub.add_parser(
+        "bus-factor", help="Compute Bus Factor & Code Orphans from ownership JSON"
+    )
     p_bus.add_argument("input_json", type=Path)
     p_bus.add_argument("--orphan-threshold", type=float, default=0.70)
     p_bus.add_argument("--json", action="store_true")
@@ -62,7 +67,9 @@ def main(argv: list[str] | None = None) -> int:
     p_len.add_argument("input_json", type=Path)
     p_len.add_argument("--json", action="store_true")
 
-    p_lic = sub.add_parser("verify-license", help="Verify Community Seed or Commercial license token")
+    p_lic = sub.add_parser(
+        "verify-license", help="Verify Community Seed or Commercial license token"
+    )
     p_lic.add_argument("--token", default=None)
     p_lic.add_argument("--json", action="store_true")
 
@@ -89,7 +96,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "tectonic":
         payload = _read_json_input(args.input_json)
         commits = payload["commits"] if isinstance(payload, dict) else payload
-        _emit(detect_tectonic_faults(commits, min_support=args.min_support, min_jaccard=args.min_jaccard), as_json=True)
+        _emit(
+            detect_tectonic_faults(
+                commits, min_support=args.min_support, min_jaccard=args.min_jaccard
+            ),
+            as_json=True,
+        )
         return 0
     if args.command == "vitruvius":
         _emit(score_vitruvius_health(args.path), as_json=True)

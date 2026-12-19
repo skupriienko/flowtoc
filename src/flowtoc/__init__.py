@@ -1,4 +1,5 @@
 """Zero-dependency Goldratt TOC flow profiler, Bus-Factor & Code-Orphan detector, and Vitruvius scorer."""
+
 from __future__ import annotations
 
 from .flow_engine import (
@@ -13,7 +14,7 @@ from .models import OwnershipRecord, ReviewSignal, WorkflowEvent
 from .repo_scanner import scan_repository
 from .rust_core import benchmark_backends, ping_raw, using_rust_backend
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 __all__ = [
     "OwnershipRecord",

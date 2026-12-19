@@ -1,4 +1,5 @@
 """Pure-Python fallback implementation matching Pure Safe Rust worker parity."""
+
 from __future__ import annotations
 
 import math
@@ -171,7 +172,13 @@ def compute_bus_factor(
                 file_bf += 1
 
         if inactive_ratio >= orphan_threshold:
-            orphans.append({"path": path, "inactive_ratio": _round4(inactive_ratio), "total_lines": _round4(f_total)})
+            orphans.append(
+                {
+                    "path": path,
+                    "inactive_ratio": _round4(inactive_ratio),
+                    "total_lines": _round4(f_total),
+                }
+            )
         if file_bf <= 1:
             critical_files.append(
                 {

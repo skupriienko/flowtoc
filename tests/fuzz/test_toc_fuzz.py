@@ -1,4 +1,5 @@
 """Fuzz tests for flowtoc."""
+
 from __future__ import annotations
 
 import io

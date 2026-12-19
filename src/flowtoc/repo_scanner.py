@@ -1,4 +1,5 @@
 """Local git & filesystem repository scanner."""
+
 from __future__ import annotations
 
 import subprocess  # nosec B404
@@ -9,7 +10,9 @@ from typing import Any
 from .flow_engine import compute_bus_factor, detect_tectonic_faults, score_vitruvius_health
 
 
-def _git_commits_and_authors(repo_dir: Path, max_commits: int = 200) -> tuple[list[list[str]], list[dict[str, Any]]]:
+def _git_commits_and_authors(
+    repo_dir: Path, max_commits: int = 200
+) -> tuple[list[list[str]], list[dict[str, Any]]]:
     if not (repo_dir / ".git").exists():
         return [], []
     try:
@@ -59,27 +62,37 @@ def _git_commits_and_authors(repo_dir: Path, max_commits: int = 200) -> tuple[li
     return commits, records
 
 
-def scan_repository(repo_dir: Path, *, max_commits: int = 200, backend: str = "auto") -> dict[str, Any]:
+def scan_repository(
+    repo_dir: Path, *, max_commits: int = 200, backend: str = "auto"
+) -> dict[str, Any]:
     """Scan a local repository for Vitruvius health, bus factor, and tectonic co-change faults."""
     resolved = repo_dir.resolve()
     vitruvius = score_vitruvius_health(resolved)
     commits, records = _git_commits_and_authors(resolved, max_commits=max_commits)
-    bus = compute_bus_factor(records, backend=backend) if records else {
-        "file_count": 0,
-        "total_lines": 0.0,
-        "repo_bus_factor": 0,
-        "repo_hhi": 0.0,
-        "orphan_count": 0,
-        "code_orphans": [],
-        "single_owner_files": [],
-    }
-    tectonic = detect_tectonic_faults(commits, backend=backend) if commits else {
-        "commit_count": 0,
-        "unique_files": 0,
-        "shannon_entropy": 0.0,
-        "fault_count": 0,
-        "faults": [],
-    }
+    bus = (
+        compute_bus_factor(records, backend=backend)
+        if records
+        else {
+            "file_count": 0,
+            "total_lines": 0.0,
+            "repo_bus_factor": 0,
+            "repo_hhi": 0.0,
+            "orphan_count": 0,
+            "code_orphans": [],
+            "single_owner_files": [],
+        }
+    )
+    tectonic = (
+        detect_tectonic_faults(commits, backend=backend)
+        if commits
+        else {
+            "commit_count": 0,
+            "unique_files": 0,
+            "shannon_entropy": 0.0,
+            "fault_count": 0,
+            "faults": [],
+        }
+    )
     return {
         "repository": str(resolved),
         "vitruvius": vitruvius,

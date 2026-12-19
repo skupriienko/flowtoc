@@ -1,4 +1,5 @@
 """Hypothesis property tests for flowtoc."""
+
 from __future__ import annotations
 
 from hypothesis import given
@@ -36,7 +37,9 @@ def test_flow_efficiency_bounds(samples: list[tuple[float, float, float]]) -> No
 
 @given(st.integers(min_value=1, max_value=500))
 def test_bus_factor_non_negative(lines: int) -> None:
-    res = compute_bus_factor([{"path": "x.py", "author": "a", "lines": lines, "active": True}], backend="python")
+    res = compute_bus_factor(
+        [{"path": "x.py", "author": "a", "lines": lines, "active": True}], backend="python"
+    )
     assert res["repo_bus_factor"] == 1
     assert 0.0 <= res["repo_hhi"] <= 1.0
 

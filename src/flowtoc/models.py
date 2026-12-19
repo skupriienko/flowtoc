@@ -1,4 +1,5 @@
 """Typed data models for flowtoc."""
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass

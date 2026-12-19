@@ -1,4 +1,5 @@
 """Runnable quickstart for flowtoc."""
+
 from __future__ import annotations
 
 from flowtoc import analyze_toc_flow, compute_bus_factor

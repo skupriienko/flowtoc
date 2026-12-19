@@ -33,10 +33,18 @@ Available CLI subcommands: `scan-repo`, `toc`, `bus-factor`, `tectonic`, `vitruv
 ```python
 from flowtoc import analyze_toc_flow, compute_bus_factor
 
-flow = analyze_toc_flow([{
-    "commit_ts": 0, "review_start_ts": 3600, "approval_ts": 18000,
-    "merge_ts": 21600, "deploy_ts": 25200, "active_coding_hours": 2.0,
-}])
+flow = analyze_toc_flow(
+    [
+        {
+            "commit_ts": 0,
+            "review_start_ts": 3600,
+            "approval_ts": 18000,
+            "merge_ts": 21600,
+            "deploy_ts": 25200,
+            "active_coding_hours": 2.0,
+        }
+    ]
+)
 print(flow["bottleneck_stage"])
 ```
 

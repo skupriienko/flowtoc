@@ -1,4 +1,5 @@
 """Rust-first dispatch layer with exact pure-Python fallback parity."""
+
 from __future__ import annotations
 
 import time
@@ -31,7 +32,9 @@ def ping_raw(*, backend: str = "auto") -> dict[str, Any]:
     return res if res is not None else fallback.ping()
 
 
-def analyze_toc_flow_raw(events: Sequence[Mapping[str, Any]], *, backend: str = "auto") -> dict[str, Any]:
+def analyze_toc_flow_raw(
+    events: Sequence[Mapping[str, Any]], *, backend: str = "auto"
+) -> dict[str, Any]:
     norm = [dict(e) for e in events]
     res = _dispatch("analyze_toc_flow", {"events": norm}, backend)
     return res if res is not None else fallback.analyze_toc_flow(norm)
@@ -44,8 +47,14 @@ def compute_bus_factor_raw(
     backend: str = "auto",
 ) -> dict[str, Any]:
     norm = [dict(r) for r in records]
-    res = _dispatch("compute_bus_factor", {"records": norm, "orphan_threshold": orphan_threshold}, backend)
-    return res if res is not None else fallback.compute_bus_factor(norm, orphan_threshold=orphan_threshold)
+    res = _dispatch(
+        "compute_bus_factor", {"records": norm, "orphan_threshold": orphan_threshold}, backend
+    )
+    return (
+        res
+        if res is not None
+        else fallback.compute_bus_factor(norm, orphan_threshold=orphan_threshold)
+    )
 
 
 def detect_tectonic_faults_raw(
@@ -61,8 +70,10 @@ def detect_tectonic_faults_raw(
         {"commits": norm, "min_support": min_support, "min_jaccard": min_jaccard},
         backend,
     )
-    return res if res is not None else fallback.detect_tectonic_faults(
-        norm, min_support=min_support, min_jaccard=min_jaccard
+    return (
+        res
+        if res is not None
+        else fallback.detect_tectonic_faults(norm, min_support=min_support, min_jaccard=min_jaccard)
     )
 
 
