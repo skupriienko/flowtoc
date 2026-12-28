@@ -1,170 +1,111 @@
-# flowtoc — Architecture
+# Architecture: flowtoc
 
-## Overview
+This document specifies the internal architecture, Goldratt Theory-of-Constraints stage profiler, bus-factor and orphan-file calculator, tectonic co-change fault detector, Vitruvius/Lencioni health scorers, dual-plane Python/Rust core, MCP server (`flowtoc-mcp`), and AIAG-VDA FMEA for `flowtoc` (`v1.0.2`).
 
-Pinpoint delivery bottlenecks, single-author bus-factor silos, and co-change tectonic faults before releases stall — zero-dependency Python with a Pure Safe Rust acceleration core.
+---
 
-`flowtoc` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
+## 1. Architectural Overview
 
-## High-Level Pipeline
+`flowtoc` is a **zero-runtime-dependency Python (`>=3.10`) and Pure Safe Rust git/flow profiler** (`dependencies = []` in `pyproject.toml`). It extracts commit ownership and co-change pairs directly from local git history (`repo_scanner.py`) and analyzes workflow timestamps (`flow_engine.py`) with zero external telemetry servers, databases, or SaaS API calls.
+
+---
+
+## 2. End-to-End Flow & Repo Profiling Pipeline
 
 ```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
+  +----------------------------+     +----------------------------+
+  | Local Git Repo /           | --> | repo_scanner.py            |
+  | Workflow Event JSON        |     | (commit owners + co-change)|
+  +----------------------------+     +----------------------------+
+                                                  |
+                                                  v
+                                     +----------------------------+
+                                     | flow_engine.py             |
+                                     |  - Goldratt ToC bottleneck |
+                                     |  - Bus-factor & orphans    |
+                                     |  - Tectonic co-change      |
+                                     |  - Vitruvius & Lencioni    |
+                                     +----------------------------+
+                                                  |
+                          +-----------------------+-----------------------+
+                          v                                               v
+          +-------------------------------+               +-------------------------------+
+          | Safe Rust Worker (rust/)      |               | rust_core/ (Pure-Python)      |
+          | #![forbid(unsafe_code)]       |               | Exact Fallback Parity         |
+          +-------------------------------+               +-------------------------------+
+                          |                                               |
+                          +-----------------------+-----------------------+
+                                                  v
+                                     +----------------------------+
+                                     | cli.py (9 cmds) /          |
+                                     | mcp_server.py (2026-07-28) |
+                                     +----------------------------+
 ```
 
-## Module Layout
+---
 
-| Layer | Responsibility | Key Invariant |
+## 3. Core Module Responsibilities (`src/flowtoc/`)
+
+| Module | Key Symbols / Responsibility |
+| :--- | :--- |
+| `src/flowtoc/flow_engine.py` | `analyze_toc_flow()`, `compute_bus_factor()` — Goldratt Theory-of-Constraints bottleneck stage profiler, bus-factor & orphan-file calculator, tectonic co-change fault detector, and Vitruvius/Lencioni health scorers. |
+| `src/flowtoc/repo_scanner.py` | Extracts commit ownership, timestamps, and co-change file pairs directly from local git history. |
+| `src/flowtoc/models.py` | Typed domain models for flow events, bottleneck reports, and repository health metrics. |
+| `src/flowtoc/cli.py` | `flowtoc` CLI entrypoint (alias `toc-flow-profiler`) supporting `scan-repo`, `toc`, `bus-factor`, `tectonic`, `vitruvius`, `lencioni`, `verify-license`, `benchmark`, and `mcp`. |
+| `src/flowtoc/mcp_server.py` | `flowtoc-mcp` Stdio JSON-RPC 2.0 server (`2026-07-28`, alias `toc-flow-profiler-mcp`) with zero external network calls. |
+| `src/flowtoc/license_guard.py` | Open-core / commercial license verification (`Apache-2.0` / `LICENSE-COMMERCIAL.md`). |
+| `src/flowtoc/rust_core/` | Bridge to the Pure Safe Rust worker (`#![forbid(unsafe_code)]`) with exact pure-Python fallback parity. |
+
+---
+
+## 4. Analytical & Ethical Invariants
+
+1. **Systemic Flow, Not Individual Surveillance:** Metrics diagnose queue bottlenecks, bus-factor risk, and module coupling—never individual developer productivity rankings.
+2. **100% Local Zero-Egress:** All git history scanning and event analysis stay on the local workstation or CI runner.
+3. **Dual-Plane Parity:** Pure Safe Rust worker and pure-Python fallback produce matching bottleneck stages and scores on shared fixtures.
+4. **Shallow-Clone Awareness:** Full git history is recommended for accurate bus-factor and co-change coupling calculations.
+
+---
+
+## 5. AIAG-VDA Failure Mode & Effects Analysis (FMEA)
+
+| Failure Mode | Potential Effect | Root Cause | Severity | Mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Shallow clone (`--depth=1`) | Distorted bus-factor | Missing git history | Medium | Document full-clone requirement | Scanner unit tests |
+| Invisible review queue | Slow release lead time | Unmeasured wait stages | High | Goldratt ToC `bottleneck_stage` | Flow fixture tests |
+| Single-author silo | Orphaned critical file | Bus-factor = 1 | High | `compute_bus_factor()` alert | Ownership tests |
+| Hidden co-change coupling | Cross-team merge storms | Unmapped tectonic pairs | Medium | Tectonic fault detector | Co-change tests |
+| Rust/Python parity drift | Divergent metric output | Single-plane edit | High | Shared fixture suite | CI parity gate |
+| Missing Rust worker | Slightly higher latency | Release crate unbuilt | Low | Automatic Python fallback | Benchmark test |
+
+---
+
+## 6. Exit Codes & Integration
+
+| Exit Code | Meaning | Action |
 | :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
+| `0` | Scan or flow analysis completed cleanly | Consume JSON report |
+| `1` | Repository scan error or invalid event payload | Inspect diagnostics JSON |
+| `2` | Invalid CLI flag or missing path | Run `flowtoc --help` |
 
-## Safety & Determinism Invariants
+---
 
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
+## 7. Related Documentation
 
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
+- [README](../README.md) — overview, quickstart, CLI/API/MCP, and competitive matrix
+- [Quickstart Example](../examples/quickstart.py) — runnable end-to-end script
+- [Competitive Research](COMPETITIVE_RESEARCH.md) — comparison vs Apache DevLake, Google Four Keys, LinearB, and Sleuth
 
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
+## 8. Operational Constraints
 
-## Deployment & Operational Model
+- Do not use for individual developer performance evaluation.
+- Do not run on shallow clones (`git clone --depth=1`) when computing historical bus-factor or co-change coupling.
+- Dual-licensed: Apache-2.0 (`LICENSE`, `NOTICE`) + commercial license (`LICENSE-COMMERCIAL.md`).
 
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`flowtoc-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
+## 9. Verification Summary
 
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# flowtoc — Architecture
-
-## Overview
-
-Pinpoint delivery bottlenecks, single-author bus-factor silos, and co-change tectonic faults before releases stall — zero-dependency Python with a Pure Safe Rust acceleration core.
-
-`flowtoc` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`flowtoc-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# Architecture — `flowtoc`
-
-`flowtoc` scans local git repositories and workflow events to expose Theory-of-Constraints bottlenecks, single-author bus-factor silos, and tectonic co-change fault lines using zero-dependency Python and a Pure Safe Rust (`#![forbid(unsafe_code)]`) core.
-
-## Dual-Plane Pipeline
-
-```text
-Local Git History + Workflow Events
-  -> `repo_scanner.py` (commit ownership & co-change extraction)
-  -> `flow_engine.py` / `rust_core/` (Goldratt ToC, bus-factor, tectonic faults, Vitruvius/Lencioni)
-  -> 9-Subcommand CLI / Stdio MCP Server (`flowtoc-mcp`, 2026-07-28)
-```
-
-## AIAG-VDA FMEA Summary
-
-| Failure Mode | Effect | Severity | Mitigation |
-| :--- | :--- | :---: | :--- |
-| Shallow clone (`--depth=1`) | Skewed bus-factor/co-change | Medium | Documented requirement for full git history |
-| Misuse as individual score | Team trust erosion | Medium | Explicit systemic-only guidance in `When NOT to Use` |
-| Missing Rust worker | Slower scans | Low | Exact-parity pure-Python fallback |
+- Run `pytest -W error` and `mypy src/flowtoc` to verify flow profiling, bus-factor math, and strict typing.
+- Run `flowtoc scan-repo --path .` and `flowtoc benchmark` as quick smoke checks.
+- Legacy CLI aliases `toc-flow-profiler` and `toc-flow-profiler-mcp` remain supported.
+- Zero external telemetry or database services required during repository profiling.
+- Refer to `examples/quickstart.py` for runnable Python API usage.

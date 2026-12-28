@@ -6,9 +6,6 @@ Pinpoint delivery bottlenecks, single-author bus-factor silos, and co-change tec
 
 ## The Problem
 
-Overview of this section for `flowtoc`.
-## Why It Exists
-
 Engineering teams rarely stall because developers type too slowly; they stall in review queues, single-author knowledge silos, and invisible cross-module coupling that turns every small PR into a multi-team merge conflict. `flowtoc` scans local git repositories and workflow events to expose the exact constraint stage, orphaned files, and tectonic fault lines without external telemetry services.
 
 ## Installation
@@ -22,7 +19,7 @@ cargo build --manifest-path rust/Cargo.toml --release
 
 ## Quickstart
 
-Overview of this section for `flowtoc`.
+Run `flowtoc` locally via the CLI, Python API, or MCP server.
 
 ### CLI
 
@@ -76,13 +73,14 @@ See [examples/quickstart.py](examples/quickstart.py) for a full runnable example
 
 ## Competitive Comparison Matrix
 
-| Capability | `flowtoc` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- |
-| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
-| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
-| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
-| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
-| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
+| Capability | `flowtoc` | `Apache DevLake` | `Google Four Keys` | `LinearB` | `Sleuth` |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Goldratt ToC bottleneck stage | Built-in (`flow_engine.py`) | DORA focus | DORA only | Cycle time | Deploy focus |
+| Bus-factor & orphan-file scan | Built-in (`repo_scanner.py`) | Partial | No | Partial | No |
+| Co-change tectonic fault lines | Built-in | No | No | No | No |
+| Vitruvius / Lencioni health | Built-in | No | No | No | No |
+| Zero external telemetry / SaaS | 100% local | DB + Docker | GCP stack | Cloud SaaS | Cloud SaaS |
+| CLI & MCP stdio (`2026-07-28`) | Built-in (9 cmds) | Web UI | Webhook | Web UI | Web UI |
 
 ## When NOT to Use
 

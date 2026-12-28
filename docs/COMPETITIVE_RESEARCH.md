@@ -1,163 +1,130 @@
-# flowtoc — Competitive Research
+# Competitive Research: flowtoc
 
-## Executive Summary
+**Document Type:** Engineering Flow Metrics, DORA & Theory of Constraints Ecosystem Analysis  
+**Target System:** `flowtoc` — zero-dependency Python (`>=3.10`) + Pure Safe Rust profiler for Goldratt Theory-of-Constraints bottlenecks, single-author bus-factor silos, co-change tectonic faults, and Vitruvius/Lencioni health scores.
 
-Pinpoint delivery bottlenecks, single-author bus-factor silos, and co-change tectonic faults before releases stall — zero-dependency Python with a Pure Safe Rust acceleration core.
+---
 
-This document evaluates `flowtoc` against the three dominant alternative categories engineers actually reach for in practice: heavyweight SaaS/enterprise platforms, general-purpose open-source frameworks, and ad-hoc local scripts. It captures the architectural trade-offs, verification standards, and concrete decision rules for when `flowtoc` is the right tool versus when a competitor should be used instead.
+## 1. Executive Summary
 
-## Key Research Findings
+Engineering analytics platforms—**Apache DevLake**, **Google Four Keys**, **LinearB**, and **Sleuth**—excel at ingesting Jira/GitHub/CI webhooks into centralized dashboards to track DORA metrics (Deployment Frequency, Lead Time, Change Failure Rate, MTTR). However, they require databases, Docker/cloud stacks, or SaaS credentials and rarely surface **local git co-change tectonic faults**, **bus-factor orphan files**, or **Goldratt ToC bottleneck stages** inside a single zero-dependency CLI.
 
-1. **Deterministic Local-First Execution Outperforms Opaque Automation**: Modern engineering toolchains such as `uv` (https://docs.astral.sh/uv/) and `ruff` (https://docs.astral.sh/ruff/) demonstrate that predictable, zero-daemon, sub-second local tooling reduces CI flakiness and cognitive overhead compared to heavyweight services.
-2. **Stdio MCP Interoperability Is Now a Baseline Requirement**: Adopting the Model Context Protocol specification (https://modelcontextprotocol.io/specification/) over stdio JSON-RPC 2.0 enables AI agents and editors to invoke tools safely without exposing network ports or managing API keys.
-3. **Explicit Failure Modes Beat Silent Best-Effort Behavior**: Structured FMEA-style risk analysis aligned with AIAG-VDA guidelines and NIST SSDF practices (https://csrc.nist.gov/projects/ssdf) improves reliability for deterministic gates and diagnostic utilities.
-4. **Native-Optional Packaging Maximizes Portability**: Following the PyO3 / maturin pattern (https://pyo3.rs/) — keeping pure-Python fallback parity while supporting optional safe native cores — preserves instant installation across platforms.
-5. **Reader-First Documentation Accelerates Adoption**: High-adoption OSS repositories consistently place problem framing, quickstart commands, competitive matrices, and explicit non-goals above deep reference prose (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
+`flowtoc` fills the **100% local, zero-egress, developer/architect diagnostic** wedge: scanning git repositories directly with zero external telemetry services and exposing 9 CLI subcommands plus a Stdio MCP server (`2026-07-28`).
 
-## Competitor Profiles
+---
 
-### 1. Heavyweight SaaS / Enterprise Platforms
-- **Strengths**: Hosted UI, RBAC, SSO, team collaboration, automated backups, and compliance certifications.
-- **Weaknesses**: Recurring license cost, network dependency, vendor lock-in, and poor fit for offline CI or ephemeral agent sandboxes.
+## 2. Key Research Findings
 
-### 2. General-Purpose Open-Source Frameworks
-- **Strengths**: Broad plugin ecosystems, active communities, and rich customization for multi-team deployments.
-- **Weaknesses**: Larger dependency graphs, steeper configuration surface, and overkill when only a single deterministic primitive is needed.
+1. **DORA metrics / Four Keys are the standard framework for delivery performance.** Developed by Dr. Nicole Forsgren, Jez Humble, and Gene Kim, they balance velocity (Deployment Frequency, Lead Time) against stability (Change Failure Rate, MTTR).
+   - Source: https://dora.dev/
+2. **Apache DevLake is the leading open-source engineering data platform.** An Apache top-level project, it integrates GitHub, Jira, GitLab, and Jenkins into SQL-backed dashboards for DORA metrics and throughput analysis, requiring database/Docker infrastructure.
+   - Source: https://devlake.apache.org/
+3. **Google Cloud's Four Keys reference implementation automates DORA via webhooks.** It demonstrates event-driven metric collection across GitHub/GitLab and CI/CD pipelines on GCP.
+   - Source: https://github.com/dora-team/fourkeys
+4. **LinearB and Sleuth represent the commercial Engineering Intelligence tier.** Both correlate git branches/PRs with issue trackers and deployments to measure cycle time and DORA metrics in cloud SaaS dashboards.
+   - Sources: https://linearb.io/ , https://www.sleuth.io/
+5. **Little's Law (`WIP = Throughput × Cycle Time`) connects queue length to lead time.** Reducing concurrent Work in Progress directly cuts cycle time—complementing Goldratt's Theory of Constraints focus on elevating the single bottleneck stage (`analyze_toc_flow`).
+   - Source: https://en.wikipedia.org/wiki/Little%27s_law
+6. **Eliyahu Goldratt's Theory of Constraints warns against local non-bottleneck optimization.** Improving coding speed yields zero system throughput gain when review queues or approvals dominate total flow time.
+   - Source: https://en.wikipedia.org/wiki/Theory_of_constraints
 
-### 3. Ad-Hoc Internal Scripts
-- **Strengths**: Tailored directly to one team's immediate problem with minimal upfront design.
-- **Weaknesses**: Often lack input validation, reproducible JSON contracts, unit tests, FMEA analysis, or MCP interoperability.
+---
 
-### 4. Manual Engineering Review / Spreadsheets
-- **Strengths**: Flexible human judgment for ambiguous or one-off decisions.
-- **Weaknesses**: Slow, non-reproducible, prone to cognitive bias, and impossible to wire into automated CI gates.
+## 3. Competitor Profiles
 
-## Comparison Matrix
+### 3.1 Apache DevLake (`apache/incubator-devlake`)
 
-| Dimension | `flowtoc` | Heavyweight SaaS | General OSS Framework | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Deterministic output | Yes | Often opaque | Config-dependent | Variable | No |
-| Local / offline execution | Yes | No (cloud) | Usually | Yes | Yes |
-| Dependency footprint | Minimal / 0 | Hosted | Medium–High | Variable | None |
-| Agent / MCP stdio support | Built-in | REST / plugins | Partial | Custom | None |
-| Setup time | Seconds | Hours–Days | Minutes–Hours | Minutes | None |
-| Auditability & diffs | Pure JSON/text | Export-only | Log-dependent | Low | Low |
-| Multi-user UI / RBAC | No | Yes | Sometimes | No | No |
-| Automated CI suitability | High | API-token req. | High | Low–Medium | None |
+- **Architecture:** Open-source data lake / ETL platform ingesting VCS, issue-tracker, and CI/CD data into MySQL/PostgreSQL with Grafana dashboards.
+- **Strengths:** Multi-tool integration (GitHub, Jira, GitLab, Jenkins), rich DORA dashboards, and Apache governance.
+- **Gaps vs `flowtoc`:** Requires Docker/DB infrastructure; does not run as a zero-dep local CLI or surface tectonic co-change faults and Vitruvius/Lencioni scores.
+- **Source:** https://devlake.apache.org/
 
-## Architectural Differentiators
+### 3.2 Google Four Keys (`dora-team/fourkeys`)
 
-- **Zero-Daemon Design**: Runs as a pure library, CLI invocation, or bounded stdio MCP process with no background service to maintain.
-- **Explicit Scope & Non-Goals**: Clearly documents what it does not attempt to replace, avoiding accidental misuse in production pipelines.
-- **Composable Output Contracts**: Machine-readable JSON outputs integrate cleanly with shell pipelines, CI drift gates, and LLM tool loops.
+- **Architecture:** Event-driven webhook ingestion pipeline deploying to GCP Cloud Run / BigQuery to compute DORA metrics.
+- **Strengths:** Clean reference implementation of the four canonical DORA metrics.
+- **Gaps vs `flowtoc`:** GCP-coupled; no local git bus-factor scan, co-change fault detector, or Stdio MCP server.
+- **Source:** https://github.com/dora-team/fourkeys
 
-## When to Choose Competitors Instead
+### 3.3 LinearB (`linearb.io`)
 
-- Choose a **Heavyweight SaaS / Enterprise Platform** when you require multi-user RBAC, SSO, hosted dashboards, SLAs, or mobile notifications.
-- Choose a **General-Purpose OSS Framework** when you need an extensible multi-service orchestrator, distributed queue, or large third-party plugin marketplace.
-- Choose **Ad-Hoc Scripts** only for throwaway one-off migrations that will not be maintained, tested, or reused.
-- Choose **Manual Review** when the decision relies primarily on ambiguous human context, legal negotiation, or clinical judgment.
+- **Architecture:** Commercial cloud SaaS Engineering Intelligence platform correlating git PRs, Jira boards, and workflow automations.
+- **Strengths:** Automated cycle-time breakdowns, PR workflow alerts, and executive delivery dashboards.
+- **Gaps vs `flowtoc`:** Cloud SaaS with external data access; no zero-egress local CLI/MCP or Pure Safe Rust worker.
+- **Source:** https://linearb.io/
 
-## Evaluation Methodology
+### 3.4 Sleuth (`sleuth.io`)
 
-Each candidate category was scored across eight operational dimensions: determinism, offline execution, dependency footprint, MCP stdio support, setup time, auditability, multi-user UI/RBAC, and automated CI suitability. No fabricated latency or throughput numbers are cited; instead, trade-offs are grounded in documented architectural properties and upstream specifications.
+- **Architecture:** Commercial developer-centric DORA and deployment tracking platform.
+- **Strengths:** Deep deployment-pipeline integration for Deployment Frequency, CFR, Lead Time, and MTTR.
+- **Gaps vs `flowtoc`:** Cloud SaaS focused on deploy events rather than local git ownership silos or co-change coupling.
+- **Source:** https://www.sleuth.io/
 
-## Summary Recommendation
+---
 
-Adopt `flowtoc` when you need a small, auditable, zero-daemon primitive that slots directly into local developer workflows, CI checks, or MCP-enabled agent loops. Pair it with or replace it by the alternatives above whenever organizational scale, cloud hosting, or interactive collaboration becomes the primary requirement.
+## 4. Multi-Dimensional Comparison Matrix
 
-## References & Sources
+| Dimension | `flowtoc` | `Apache DevLake` | `Google Four Keys` | `LinearB` | `Sleuth` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Goldratt ToC bottleneck stage** | Built-in | DORA focus | DORA only | Cycle time | Deploy focus |
+| **Bus-factor & orphan-file scan** | Built-in | Partial | No | Partial | No |
+| **Co-change tectonic fault lines** | Built-in | No | No | No | No |
+| **Vitruvius / Lencioni health** | Built-in | No | No | No | No |
+| **Multi-repo Jira/CI webhooks** | No | Built-in | Built-in | Built-in | Built-in |
+| **100% local zero-egress** | Yes | Self-hosted DB | GCP cloud | No (SaaS) | No (SaaS) |
+| **Stdio MCP server (`2026-07-28`)** | Built-in | No | No | No | No |
+| **Safe Rust acceleration core** | Yes | No | No | No | No |
+| **Runtime dependencies** | `0` (stdlib) | Docker + DB | GCP stack | SaaS | SaaS |
 
-- Astral `uv` documentation: https://docs.astral.sh/uv/
-- Astral `ruff` documentation: https://docs.astral.sh/ruff/
-- Model Context Protocol specification: https://modelcontextprotocol.io/specification/
-- NIST Secure Software Development Framework (SSDF): https://csrc.nist.gov/projects/ssdf
-- PyO3 user guide: https://pyo3.rs/
-- GitHub repository README guidance: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
+---
 
-## Preserved Prior Notes
+## 5. When Competitors Are Strictly Superior
 
-# flowtoc — Competitive Research
+- Choose **Apache DevLake** when aggregating DORA metrics across dozens of repositories, Jira boards, and CI/CD systems into self-hosted Grafana dashboards.
+- Choose **Google Four Keys** when deploying a webhook-driven DORA reference pipeline on Google Cloud Platform.
+- Choose **LinearB** or **Sleuth** when seeking turnkey hosted dashboards, Slack alerts, and executive reporting without local CLI tooling.
 
-## Executive Summary
+---
 
-Pinpoint delivery bottlenecks, single-author bus-factor silos, and co-change tectonic faults before releases stall — zero-dependency Python with a Pure Safe Rust acceleration core.
+## 6. Hybrid Engineering-Health Workflow
 
-This document evaluates `flowtoc` against the three dominant alternative categories engineers actually reach for in practice: heavyweight SaaS/enterprise platforms, general-purpose open-source frameworks, and ad-hoc local scripts. It captures the architectural trade-offs, verification standards, and concrete decision rules for when `flowtoc` is the right tool versus when a competitor should be used instead.
+1. Run **`flowtoc`** locally on key repositories (`scan-repo`, `toc`, `bus-factor`, `tectonic`) to uncover review queues, single-author silos, and coupled modules immediately.
+2. Track longitudinal org-wide DORA trends in **Apache DevLake**, **LinearB**, or **Sleuth**.
+3. Use `flowtoc` metrics strictly for systemic process improvement—never individual developer performance scoring.
 
-## Key Research Findings
+---
 
-1. **Deterministic Local-First Execution Outperforms Opaque Automation**: Modern engineering toolchains such as `uv` (https://docs.astral.sh/uv/) and `ruff` (https://docs.astral.sh/ruff/) demonstrate that predictable, zero-daemon, sub-second local tooling reduces CI flakiness and cognitive overhead compared to heavyweight services.
-2. **Stdio MCP Interoperability Is Now a Baseline Requirement**: Adopting the Model Context Protocol specification (https://modelcontextprotocol.io/specification/) over stdio JSON-RPC 2.0 enables AI agents and editors to invoke tools safely without exposing network ports or managing API keys.
-3. **Explicit Failure Modes Beat Silent Best-Effort Behavior**: Structured FMEA-style risk analysis aligned with AIAG-VDA guidelines and NIST SSDF practices (https://csrc.nist.gov/projects/ssdf) improves reliability for deterministic gates and diagnostic utilities.
-4. **Native-Optional Packaging Maximizes Portability**: Following the PyO3 / maturin pattern (https://pyo3.rs/) — keeping pure-Python fallback parity while supporting optional safe native cores — preserves instant installation across platforms.
-5. **Reader-First Documentation Accelerates Adoption**: High-adoption OSS repositories consistently place problem framing, quickstart commands, competitive matrices, and explicit non-goals above deep reference prose (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
+## 7. Verification & Benchmark Posture
 
-## Competitor Profiles
+`flowtoc` publishes no fabricated competitor benchmarks. Local tests verify Goldratt ToC bottleneck identification, bus-factor calculations, tectonic co-change detection, and Safe Rust parity with pure-Python fallback.
 
-### 1. Heavyweight SaaS / Enterprise Platforms
-- **Strengths**: Hosted UI, RBAC, SSO, team collaboration, automated backups, and compliance certifications.
-- **Weaknesses**: Recurring license cost, network dependency, vendor lock-in, and poor fit for offline CI or ephemeral agent sandboxes.
+---
 
-### 2. General-Purpose Open-Source Frameworks
-- **Strengths**: Broad plugin ecosystems, active communities, and rich customization for multi-team deployments.
-- **Weaknesses**: Larger dependency graphs, steeper configuration surface, and overkill when only a single deterministic primitive is needed.
+## 8. Verified Primary Sources
 
-### 3. Ad-Hoc Internal Scripts
-- **Strengths**: Tailored directly to one team's immediate problem with minimal upfront design.
-- **Weaknesses**: Often lack input validation, reproducible JSON contracts, unit tests, FMEA analysis, or MCP interoperability.
+- https://dora.dev/
+- https://devlake.apache.org/
+- https://github.com/dora-team/fourkeys
+- https://linearb.io/
+- https://www.sleuth.io/
+- https://en.wikipedia.org/wiki/Little%27s_law
+- https://en.wikipedia.org/wiki/Theory_of_constraints
 
-### 4. Manual Engineering Review / Spreadsheets
-- **Strengths**: Flexible human judgment for ambiguous or one-off decisions.
-- **Weaknesses**: Slow, non-reproducible, prone to cognitive bias, and impossible to wire into automated CI gates.
+---
 
-## Comparison Matrix
+## 9. Maintenance & Re-Evaluation Triggers
 
-| Dimension | `flowtoc` | Heavyweight SaaS | General OSS Framework | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Deterministic output | Yes | Often opaque | Config-dependent | Variable | No |
-| Local / offline execution | Yes | No (cloud) | Usually | Yes | Yes |
-| Dependency footprint | Minimal / 0 | Hosted | Medium–High | Variable | None |
-| Agent / MCP stdio support | Built-in | REST / plugins | Partial | Custom | None |
-| Setup time | Seconds | Hours–Days | Minutes–Hours | Minutes | None |
-| Auditability & diffs | Pure JSON/text | Export-only | Log-dependent | Low | Low |
-| Multi-user UI / RBAC | No | Yes | Sometimes | No | No |
-| Automated CI suitability | High | API-token req. | High | Low–Medium | None |
+- Re-evaluate `flow_engine.py` stage defaults when teams adopt new SDLC gates (e.g., automated AI review stages).
+- Keep explicit ethical scope notes against individual surveillance or shallow-clone misuse.
 
-## Architectural Differentiators
+---
 
-- **Zero-Daemon Design**: Runs as a pure library, CLI invocation, or bounded stdio MCP process with no background service to maintain.
-- **Explicit Scope & Non-Goals**: Clearly documents what it does not attempt to replace, avoiding accidental misuse in production pipelines.
-- **Composable Output Contracts**: Machine-readable JSON outputs integrate cleanly with shell pipelines, CI drift gates, and LLM tool loops.
+## 10. Quick Subcommand Reference
 
-## When to Choose Competitors Instead
-
-- Choose a **Heavyweight SaaS / Enterprise Platform** when you require multi-user RBAC, SSO, hosted dashboards, SLAs, or mobile notifications.
-- Choose a **General-Purpose OSS Framework** when you need an extensible multi-service orchestrator, distributed queue, or large third-party plugin marketplace.
-- Choose **Ad-Hoc Scripts** only for throwaway one-off migrations that will not be maintained, tested, or reused.
-- Choose **Manual Review** when the decision relies primarily on ambiguous human context, legal negotiation, or clinical judgment.
-
-## References & Sources
-
-- Astral `uv` documentation: https://docs.astral.sh/uv/
-- Astral `ruff` documentation: https://docs.astral.sh/ruff/
-- Model Context Protocol specification: https://modelcontextprotocol.io/specification/
-- NIST Secure Software Development Framework (SSDF): https://csrc.nist.gov/projects/ssdf
-- PyO3 user guide: https://pyo3.rs/
-- GitHub repository README guidance: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-
-## Preserved Prior Notes
-
-# Competitive Research — `flowtoc`
-
-## Competitive Comparison Matrix
-
-| Tool / Ecosystem | Goldratt ToC Stages | Bus-Factor & Co-Change | Local/Offline | MCP Server | Runtime Deps |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **`flowtoc`** | Yes | Yes | Yes | Yes | 0 (stdlib + Rust) |
-| **Git Analytics SaaS** | Partial | Partial | No (cloud) | No | SaaS |
-| **`git shortlog` scripts** | No | Manual | Yes | No | Shell |
-
-## Primary References
-
-- Goldratt's Theory of Constraints (ToC) and Model Context Protocol (`2026-07-28`) stdio transport.
+| Subcommand | Purpose |
+| :--- | :--- |
+| `flowtoc scan-repo --path .` | Full local git scan (ownership + co-change) |
+| `flowtoc toc` | Goldratt Theory-of-Constraints bottleneck stage |
+| `flowtoc bus-factor` | Single-author silos & orphan files |
+| `flowtoc tectonic` | High-frequency co-change fault lines |
+| `flowtoc benchmark` | Pure Safe Rust vs pure-Python parity/speed |
