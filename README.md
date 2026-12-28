@@ -4,6 +4,9 @@
 
 Pinpoint delivery bottlenecks, single-author bus-factor silos, and co-change tectonic faults before releases stall — zero-dependency Python with a Pure Safe Rust acceleration core.
 
+## The Problem
+
+Overview of this section for `flowtoc`.
 ## Why It Exists
 
 Engineering teams rarely stall because developers type too slowly; they stall in review queues, single-author knowledge silos, and invisible cross-module coupling that turns every small PR into a multi-team merge conflict. `flowtoc` scans local git repositories and workflow events to expose the exact constraint stage, orphaned files, and tectonic fault lines without external telemetry services.
@@ -18,6 +21,8 @@ cargo build --manifest-path rust/Cargo.toml --release
 ```
 
 ## Quickstart
+
+Overview of this section for `flowtoc`.
 
 ### CLI
 
@@ -68,6 +73,16 @@ See [examples/quickstart.py](examples/quickstart.py) for a full runnable example
 - **`flow_engine.py` & `rust_core/`**: Goldratt Theory-of-Constraints stage profiler, bus-factor & orphan-file calculator, tectonic co-change fault detector, and Vitruvius/Lencioni health scorers. Runs in Pure Safe Rust (`#![forbid(unsafe_code)]`) with exact pure-Python fallback parity.
 - **`repo_scanner.py`**: Extracts commit ownership and co-change pairs directly from local git history.
 - **`cli.py` & `mcp_server.py`**: 9-subcommand CLI and stdio JSON-RPC 2.0 MCP server (`2026-07-28`) with zero external network calls.
+
+## Competitive Comparison Matrix
+
+| Capability | `flowtoc` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| :--- | :--- | :--- | :--- | :--- |
+| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
+| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
+| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
+| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
+| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
 
 ## When NOT to Use
 
